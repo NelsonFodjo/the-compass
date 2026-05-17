@@ -70,7 +70,7 @@ If you experience or witness unacceptable behavior, or have any concerns,
 please report it directly to Nelson Fodjo:
 
 - **GitHub:** @NelsonFodjo
-- **ALCHE email:** n.fodjokamdoum@alueducation.com
+- **ALCHE email:** n.fodjokamd@alueducation.com
 
 All reports will be handled with discretion and reviewed promptly. The identity
 of the reporter will be kept confidential.
