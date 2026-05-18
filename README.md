@@ -99,6 +99,8 @@ the-compass/
 ├── utils.py             — shared helper functions
 ├── compass.db           — SQLite database (auto-created on first run)
 ├── README.md            — this file
+├── CONTRIBUTING.md      — how to contribute, branch rules, PR flow
+├── CODE_OF_CONDUCT.md   — team behavior standards (Contributor Covenant v3.0)
 └── requirements.txt     — dependencies (none beyond Python stdlib)
 ```
 
