@@ -40,9 +40,11 @@ At ALCHE, students who need help in a course have no structured way to find seni
 | BSc Software Engineering | 3 years |
 | BSc Computer Science | 4 years |
 | BSc Entrepreneurial Leadership | 3 years |
-| BSc International Business & Trade | 3 years |
+| BSc International Business & Trade | 4 years |
 
 Intakes: **February** and **October** each year.
+
+Year: Validation from **2024** to **2030**
 
 ---
 
