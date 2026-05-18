@@ -137,7 +137,7 @@ If no Navigators are available, a clear message is shown and the Pathfinder is r
 | Name | Role | Branch |
 |---|---|---|
 | Nelson Fodjo | Repo Manager — `main.py`, `README.md` | `feature/main-and-readme` |
-| Leatitia Amondi | `database.py`, `utils.py` | `feature/database-and-utils` |
+| Leatitia Mizero | `database.py`, `utils.py` | `feature/database-and-utils` |
 | Edith Amondi | `models.py`, `auth.py` | `feature/models-and-auth` |
 | Patience Conscience | `navigator.py` | `feature/navigator` |
 | Bright-Angel Kalungi | `pathfinder.py` | `feature/pathfinder` |
