@@ -50,6 +50,7 @@ def main_menu(student):
     print_label("Degree", student.degree)
     print_label("Cohort", f"{student.intake_month} {student.intake_year}")
     print_label("Role",   student.role)
+    print_label("Gender", student.gender)
     print_divider()
 
     if student.role in ["Pathfinder", "Both"]:
