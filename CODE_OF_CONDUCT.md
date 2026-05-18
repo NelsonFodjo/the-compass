@@ -95,7 +95,7 @@ The person may be asked to refrain from certain interactions for a period.
 ### 3. Escalation
 **Behavior:** Serious misconduct — submitting someone else's code as your own,
 merging without approval, or harassment.  
-**Response:** The matter will be escalated to faculty (agbartolome) with a
+**Response:** The matter will be escalated to faculty (Chris Bergue) with a
 documented account of the incident.
 
 ---
