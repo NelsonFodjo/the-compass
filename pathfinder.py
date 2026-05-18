@@ -1,8 +1,6 @@
 # =============================================================
 # pathfinder.py — The Compass
 # All Pathfinder-specific functions.
-# This file contains the most important function in the app:
-# search_navigators() — the core matching logic.
 # Owner: Bright-Angel Kalungi
 # Branch: feature/pathfinder
 # =============================================================
@@ -11,8 +9,7 @@ from database import get_connection
 from models import Student
 from utils import (
     print_success, print_error, print_info,
-    print_label, print_divider,
-    GOLD, WHITE, TEAL, DIM, RESET
+    print_label, print_divider
 )
 
 
@@ -22,7 +19,7 @@ def search_navigators(course_name):
     # Finds all Navigators who:
     #   1. Have listed a course matching course_name
     #   2. Still have available capacity
-    #      (active match count < capacity)
+    #      (active match count < their capacity)
     #
     # Uses LOWER() on both sides so "python" matches "Python".
     # Uses LIKE with wildcards so "web" matches
@@ -61,7 +58,7 @@ def search_navigators(course_name):
         rows = cursor.fetchall()
         conn.close()
 
-        # Convert each database row into a Student object
+        # Convert each row into a Student object
         navigators = []
         for row in rows:
             navigator = Student(
@@ -88,21 +85,21 @@ def display_results(navigators):
     # -------------------------------------------------------
     # Prints a numbered list of Navigator profiles.
     # Called after search_navigators() returns results.
-    # Each entry shows name, email, degree, and cohort.
+    # Shows name, email, degree, cohort, and remaining slots.
     #
     # navigators: a list of Student objects
     # Returns: nothing — just prints to the terminal
     # -------------------------------------------------------
     print_divider()
-    print(WHITE + f"  {len(navigators)} Navigator(s) found:\n")
+    print(f"  {len(navigators)} Navigator(s) found:\n")
 
     for i, nav in enumerate(navigators, start=1):
-        print(TEAL + f"  [{i}] " + WHITE + nav.name)
+        print(f"  [{i}] {nav.name}")
         print_label("Email",  nav.email)
         print_label("Degree", nav.degree)
         print_label("Cohort", f"{nav.intake_month} {nav.intake_year}")
 
-        # Calculate remaining capacity
+        # Show remaining capacity
         try:
             conn = get_connection()
             cursor = conn.cursor()
@@ -113,7 +110,7 @@ def display_results(navigators):
             """, (nav.id,))
             result = cursor.fetchone()
             conn.close()
-            active = result["active_count"]
+            active    = result["active_count"]
             remaining = nav.capacity - active
             print_label("Slots", f"{remaining} of {nav.capacity} remaining")
         except Exception:
@@ -126,26 +123,25 @@ def log_match(pathfinder_id, navigator_id, course_name):
     # -------------------------------------------------------
     # Saves one row to the matches table when a Pathfinder
     # selects a Navigator.
-    # After saving, retrieves and displays the Navigator's
-    # contact details on screen.
+    # After saving, displays the Navigator's contact details.
     #
     # pathfinder_id: integer ID of the Pathfinder
     # navigator_id:  integer ID of the selected Navigator
     # course_name:   the course they connected on
-    # Returns: nothing — saves to database and prints result
+    # Returns: nothing — saves and prints
     # -------------------------------------------------------
     try:
         conn = get_connection()
         cursor = conn.cursor()
 
-        # Save the match
         cursor.execute("""
-            INSERT INTO matches (pathfinder_id, navigator_id, course_name, status)
+            INSERT INTO matches
+                (pathfinder_id, navigator_id, course_name, status)
             VALUES (?, ?, ?, 'active')
         """, (pathfinder_id, navigator_id, course_name))
         conn.commit()
 
-        # Retrieve the Navigator's contact info
+        # Retrieve and display the Navigator's contact info
         cursor.execute("""
             SELECT name, email, degree, intake_month, intake_year
             FROM students
@@ -156,7 +152,7 @@ def log_match(pathfinder_id, navigator_id, course_name):
 
         print_divider()
         print_success("Match recorded successfully!")
-        print(WHITE + "\n  Your Navigator's contact details:\n")
+        print("\n  Your Navigator's contact details:\n")
         print_label("Name",   nav["name"])
         print_label("Email",  nav["email"])
         print_label("Degree", nav["degree"])
@@ -171,9 +167,8 @@ def log_match(pathfinder_id, navigator_id, course_name):
 def view_my_navigators(student_id):
     # -------------------------------------------------------
     # Shows all Navigators currently matched to this Pathfinder.
-    # Queries the matches table where pathfinder_id = student_id
+    # Queries matches where pathfinder_id = student_id
     # and status = 'active'.
-    # Retrieves Navigator details via a JOIN on students table.
     #
     # student_id: the integer ID of the logged-in Pathfinder
     # Returns: nothing — just prints to the terminal
@@ -205,7 +200,7 @@ def view_my_navigators(student_id):
             return
 
         for i, row in enumerate(rows, start=1):
-            print(TEAL + f"\n  [{i}]")
+            print(f"\n  [{i}]")
             print_label("Name",    row["name"])
             print_label("Email",   row["email"])
             print_label("Degree",  row["degree"])

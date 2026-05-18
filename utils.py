@@ -1,45 +1,20 @@
 # =============================================================
 # utils.py — The Compass
 # Shared helper functions used across all other files.
-# Owner: Leatitia Mizero
+# Owner: Leatitia Amondi
 # Branch: feature/database-and-utils
-#
-# Rule: if a function is needed in more than one file,
-# it lives here. Never copy-paste it into multiple files.
 # =============================================================
 
 import os
 import platform
-from colorama import init, Fore, Back, Style
-
-# -------------------------------------------------------
-# Initialize colorama.
-# autoreset=True means after every print the color resets
-# automatically — you don't have to manually reset each time.
-# -------------------------------------------------------
-init(autoreset=True)
-
-
-# ── COLOR SHORTCUTS ────────────────────────────────────────
-# Use these constants everywhere instead of typing
-# Fore.GREEN each time. Makes the code easier to read.
-
-TEAL    = Fore.CYAN + Style.BRIGHT       # Navigator labels, success
-GOLD    = Fore.YELLOW + Style.BRIGHT     # Platform name, highlights
-WHITE   = Fore.WHITE + Style.BRIGHT      # Normal text
-DIM     = Fore.WHITE + Style.DIM         # Muted / secondary text
-RED     = Fore.RED + Style.BRIGHT        # Errors, no-match messages
-GREEN   = Fore.GREEN + Style.BRIGHT      # Success messages
-PURPLE  = Fore.MAGENTA + Style.BRIGHT    # Pathfinder labels
-RESET   = Style.RESET_ALL                # Back to terminal default
 
 
 def clear_screen():
     # -------------------------------------------------------
     # Clears the terminal so each screen feels fresh.
     # Detects the operating system automatically:
-    #   Windows → runs 'cls'
-    #   Mac / Linux → runs 'clear'
+    #   Windows  → runs 'cls'
+    #   Mac/Linux → runs 'clear'
     # Call this at the start of every screen function.
     # -------------------------------------------------------
     if platform.system() == "Windows":
@@ -52,76 +27,73 @@ def print_header():
     # -------------------------------------------------------
     # Prints The Compass banner at the top of every screen.
     # Call this right after clear_screen() on every screen.
-    # Uses GOLD for the title and DIM for the tagline.
     # -------------------------------------------------------
     print()
-    print(GOLD  + "  ╔══════════════════════════════════════════════╗")
-    print(GOLD  + "  ║                                              ║")
-    print(GOLD  + "  ║        T H E   C O M P A S S                ║")
-    print(WHITE + "  ║     ALCHE Peer Guidance Platform             ║")
-    print(DIM   + "  ║  Navigators give direction.                  ║")
-    print(DIM   + "  ║  Pathfinders find their way.                 ║")
-    print(GOLD  + "  ║                                              ║")
-    print(GOLD  + "  ╚══════════════════════════════════════════════╝")
+    print("  ╔══════════════════════════════════════════════╗")
+    print("  ║                                              ║")
+    print("  ║            T H E   C O M P A S S             ║")
+    print("  ║        ALCHE Peer Guidance Platform          ║")
+    print("  ║          Navigators give direction.          ║")
+    print("  ║          Pathfinders find their way.         ║")
+    print("  ║                                              ║")
+    print("  ╚══════════════════════════════════════════════╝")
     print()
 
 
 def print_divider():
     # -------------------------------------------------------
-    # Prints a teal divider line to separate sections.
+    # Prints a divider line to separate sections.
     # Use between the header and menu options,
     # and between sections of a screen.
     # -------------------------------------------------------
-    print(TEAL + "  ────────────────────────────────────────────────")
+    print("  ------------------------------------------------")
 
 
 def print_success(message):
     # -------------------------------------------------------
-    # Prints a green success message.
-    # Use after something worked — registration, match logged, etc.
+    # Prints a success message with a checkmark.
+    # Use after something worked — registration, match logged.
     # Example: print_success("Match recorded successfully!")
     # -------------------------------------------------------
-    print(GREEN + f"  ✔  {message}")
+    print(f"  [OK] {message}")
 
 
 def print_error(message):
     # -------------------------------------------------------
-    # Prints a red error message.
-    # Use when something goes wrong — invalid input, not found, etc.
+    # Prints an error message with a marker.
+    # Use when something goes wrong — invalid input, not found.
     # Example: print_error("Email not found. Please register first.")
     # -------------------------------------------------------
-    print(RED + f"  ✘  {message}")
+    print(f"  [!] {message}")
 
 
 def print_info(message):
     # -------------------------------------------------------
-    # Prints a dimmed informational line.
-    # Use for secondary details — cohort, degree, email shown
-    # under a Navigator's name in search results.
+    # Prints a secondary informational line.
+    # Use for secondary details shown under a main result.
     # Example: print_info("Degree: BSc Software Engineering")
     # -------------------------------------------------------
-    print(DIM + f"     {message}")
+    print(f"      {message}")
 
 
 def print_label(label, value):
     # -------------------------------------------------------
     # Prints a label and value pair on the same line.
-    # Label is teal, value is white.
     # Use in profile displays and match result cards.
     # Example: print_label("Name", "Kwame Asante")
-    #   prints →   Name   : Kwame Asante
+    #   prints →   Name        : Kwame Asante
     # -------------------------------------------------------
-    print(TEAL + f"  {label:<12}" + WHITE + f": {value}")
+    print(f"  {label:<12}: {value}")
 
 
 def print_section(title):
     # -------------------------------------------------------
     # Prints a section heading inside a screen.
-    # Use to separate sub-sections like
-    # "As a Pathfinder" and "As a Navigator" in view_matches.
+    # Use to separate sub-sections on one screen.
+    # Example: print_section("FIND A NAVIGATOR")
     # -------------------------------------------------------
     print()
-    print(GOLD + f"  {title}")
+    print(f"  {title}")
     print_divider()
 
 
@@ -136,7 +108,7 @@ def validate_email(email):
     # -------------------------------------------------------
     if "@" not in email:
         return False
-    if not email.endswith("alueducation.com"):
+    if not email.endswith("alustudent.com"):
         return False
     parts = email.split("@")
     if len(parts) != 2 or len(parts[0]) == 0:
@@ -147,7 +119,7 @@ def validate_email(email):
 def validate_number(value, min_val, max_val):
     # -------------------------------------------------------
     # Checks that a string input can be converted to an integer
-    # and falls within the allowed range (min_val to max_val inclusive).
+    # and falls within the allowed range (inclusive).
     # Returns True if valid, False if not.
     # Use for all numbered menu choices and capacity input.
     # Example: validate_number("3", 1, 5) → True
@@ -163,8 +135,8 @@ def validate_number(value, min_val, max_val):
 
 def get_valid_input(prompt, min_val, max_val):
     # -------------------------------------------------------
-    # Keeps asking the user for a number until they give a valid one.
-    # Combines input() and validate_number() in one convenient call.
+    # Keeps asking the user for a number until they give
+    # a valid one within the allowed range.
     # Returns the valid integer once the user gets it right.
     # Use this for every numbered menu in the app.
     # Example:
