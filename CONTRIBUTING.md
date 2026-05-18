@@ -13,7 +13,7 @@ Please read this fully before writing a single line of code.
 | Name | Role | File(s) | Branch |
 |---|---|---|---|
 | Nelson Fodjo | Repo Manager | `main.py`, `README.md` | `feature/main-and-readme` |
-| Leatitia Amondi | Database & Helpers | `database.py`, `utils.py` | `feature/database-and-utils` |
+| Leatitia Mizero | Database & Helpers | `database.py`, `utils.py` | `feature/database-and-utils` |
 | Edith Amondi | Models & Auth | `models.py`, `auth.py` | `feature/models-and-auth` |
 | Patience Conscience | Navigator | `navigator.py` | `feature/navigator` |
 | Bright-Angel Kalungi | Pathfinder | `pathfinder.py` | `feature/pathfinder` |
