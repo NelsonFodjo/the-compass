@@ -1,27 +1,25 @@
 # =============================================================
 # main.py — The Compass
-# Entry point. Drives the app through menus and a while loop.
+# Entry point for the application.
+# This file imports functions from all other files and drives
+# the app through a while loop and numbered menus.
 # No database queries here. No business logic here.
 # Only: show menus, read input, call the right function.
-# Owner: Nelson Fodjo
-# Branch: feature/main-and-readme
 # =============================================================
 
+import os
 from database import create_tables
 from auth import register_student, login
-from navigator import manage_courses, view_my_pathfinders
+from navigator import add_courses, view_my_pathfinders
 from pathfinder import search_navigators, display_results, log_match, view_my_navigators
-from utils import (
-    clear_screen, print_header, print_divider,
-    print_success, print_error, print_info,
-    print_label, print_section
-)
+from utils import print_header, print_divider, clear_screen
 
 
 def welcome_menu():
     # -------------------------------------------------------
-    # Shows the welcome screen with three options.
-    # Returns the user's raw input as a string.
+    # Shows the welcome screen.
+    # Called every time the user reaches the start of the app.
+    # Returns the user's choice as a string ("1", "2", or "3")
     # -------------------------------------------------------
     clear_screen()
     print_header()
@@ -37,27 +35,25 @@ def welcome_menu():
 def main_menu(student):
     # -------------------------------------------------------
     # Shows the main menu after a student logs in.
-    # Options depend on the student's role:
-    #   Navigator  → sees [2] only
-    #   Pathfinder → sees [1] only
-    #   Both       → sees [1] and [2]
-    # Returns the user's raw input as a string.
+    # student is a Student object from models.py
+    # Displays different options based on the student's role.
+    # Returns the user's choice as a string.
     # -------------------------------------------------------
     clear_screen()
     print_header()
     print_divider()
-    print_label("Name",   student.name)
-    print_label("Degree", student.degree)
-    print_label("Cohort", f"{student.intake_month} {student.intake_year}")
-    print_label("Role",   student.role)
-    print_label("Gender", student.gender)
+    print(f"  Welcome, {student.name}")
+    print(f"  {student.degree}  |  {student.intake_month} {student.intake_year}")
+    print(f"  Role: {student.role}")
     print_divider()
 
+    # Show Find a Navigator only if the student is a Pathfinder or Both
     if student.role in ["Pathfinder", "Both"]:
         print("  [1] Find a Navigator")
 
+    # Show Add courses only if the student is a Navigator or Both
     if student.role in ["Navigator", "Both"]:
-        print("  [2] Manage my courses")
+        print("  [2] Add courses I can guide")
 
     print("  [3] View my matches")
     print("  [4] Logout")
@@ -68,73 +64,89 @@ def main_menu(student):
 
 def handle_find_navigator(student):
     # -------------------------------------------------------
-    # Full flow for a Pathfinder searching for a Navigator.
-    # Step 1: Ask for the course name
-    # Step 2: Call search_navigators()
-    # Step 3: If results, call display_results()
-    # Step 4: Ask Pathfinder to pick one by number
-    # Step 5: Call log_match() to save and show contact info
-    # Step 6: If no results, show no-match message
+    # Handles the full flow when a Pathfinder searches for a Navigator.
+    # Step 1: Ask the Pathfinder for the course name
+    # Step 2: Call search_navigators() to query the database
+    # Step 3: If results found, call display_results() to show them
+    # Step 4: Ask the Pathfinder to pick one by number
+    # Step 5: Call log_match() to save the match and show contact info
+    # Step 6: If no results, show the no-match message
     # -------------------------------------------------------
     clear_screen()
     print_header()
-    print_section("FIND A NAVIGATOR")
+    print_divider()
+    print("  FIND A NAVIGATOR")
+    print_divider()
 
     course = input("  Enter the course you need help with: ").strip()
 
     if not course:
-        print_error("Course name cannot be empty.")
+        print("  Course name cannot be empty.")
         input("  Press Enter to go back.")
         return
 
+    # Search the database for matching Navigators
     results = search_navigators(course)
 
     if not results:
+        # No match found
         print_divider()
-        print_error(f'No Navigators are currently available for "{course}".')
-        print_info("Please try a different course name or check back later.")
+        print(f'  No Navigators are currently available for "{course}".')
+        print("  Please check back later.")
         print_divider()
         input("  Press Enter to return to the main menu.")
         return
 
+    # Show the results
     display_results(results)
     print_divider()
 
+    # Ask the Pathfinder to pick one
     try:
         pick = int(input(f"  Select a Navigator (1-{len(results)}): ").strip())
         if pick < 1 or pick > len(results):
-            print_error("Invalid choice.")
+            print("  Invalid choice.")
             input("  Press Enter to go back.")
             return
     except ValueError:
-        print_error("Please enter a number.")
+        print("  Please enter a number.")
         input("  Press Enter to go back.")
         return
 
+    # The selected Navigator (index is pick minus 1)
     selected_navigator = results[pick - 1]
+
+    # Log the match in the database
     log_match(student.id, selected_navigator.id, course)
-    input("\n  Press Enter to return to the main menu.")
+
+    input("  Press Enter to return to the main menu.")
 
 
-def handle_manage_courses(student):
+def handle_add_courses(student):
     # -------------------------------------------------------
-    # Opens the course management menu for a Navigator.
-    # Calls manage_courses() from navigator.py.
+    # Handles the flow when a Navigator adds courses.
+    # Calls add_courses() from navigator.py
     # -------------------------------------------------------
     clear_screen()
     print_header()
-    manage_courses(student.id)
+    print_divider()
+    print("  ADD COURSES YOU CAN GUIDE")
+    print_divider()
+    add_courses(student.id)
+    input("\n  Press Enter to return to the main menu.")
 
 
 def handle_view_matches(student):
     # -------------------------------------------------------
-    # Shows the student's current active matches.
-    # Pathfinder or Both → shows Navigators guiding them
-    # Navigator or Both  → shows Pathfinders they are guiding
+    # Handles viewing matches depending on the student's role.
+    # If Pathfinder or Both — shows Navigators guiding them
+    # If Navigator or Both — shows Pathfinders they are guiding
     # -------------------------------------------------------
     clear_screen()
     print_header()
-    print_section("MY MATCHES")
+    print_divider()
+    print("  MY MATCHES")
+    print_divider()
 
     if student.role in ["Pathfinder", "Both"]:
         print("  Navigators currently guiding you:\n")
@@ -148,64 +160,51 @@ def handle_view_matches(student):
     input("  Press Enter to return to the main menu.")
 
 
-def handle_logout(student):
-    # -------------------------------------------------------
-    # Shows a goodbye message then returns to welcome screen.
-    # -------------------------------------------------------
-    clear_screen()
-    print_header()
-    print_divider()
-    print_success(f"Goodbye, {student.name}. See you on The Compass.")
-    print_divider()
-    input("\n  Press Enter to continue.")
-
-
-def handle_exit():
-    # -------------------------------------------------------
-    # Shows a farewell message then closes the app.
-    # -------------------------------------------------------
-    clear_screen()
-    print_header()
-    print_divider()
-    print("  Thank you for using The Compass.")
-    print("  Navigators give direction. Pathfinders find their way.")
-    print_divider()
-    print()
-
-
 def run():
     # -------------------------------------------------------
-    # The main engine. Drives the entire app.
-    # 1. Creates tables on first run
-    # 2. Outer loop: welcome screen
-    # 3. Inner loop: main menu while logged in
+    # The main function that drives the entire app.
+    # Creates the database tables on first run.
+    # Outer loop: welcome screen (register / login / exit)
+    # Inner loop: main menu (actions while logged in)
     # -------------------------------------------------------
 
     # Create the three tables if they do not exist yet
     create_tables()
 
-    # Outer loop — keeps the app alive until the user exits
+    # Outer loop — keeps the app running until the user exits
     while True:
         choice = welcome_menu()
 
         if choice == "1":
-            # ── Register ────────────────────────────────────
+            # -----------------------------------------------
+            # Register a new student
+            # register_student() returns the new student's ID
+            # After registering, if they are a Navigator or Both,
+            # immediately ask them to add their courses
+            # -----------------------------------------------
             new_id = register_student()
             if new_id:
+                # Log in automatically after registration
                 student = login(auto_id=new_id)
                 if student and student.role in ["Navigator", "Both"]:
-                    handle_manage_courses(student)
-                print_success("Registration complete. Please log in to continue.")
+                    handle_add_courses(student)
+                print("\n  Registration complete. Please log in to continue.")
                 input("  Press Enter to continue.")
 
         elif choice == "2":
-            # ── Login ───────────────────────────────────────
+            # -----------------------------------------------
+            # Log in an existing student
+            # login() returns a Student object or None
+            # If login succeeds, enter the inner menu loop
+            # -----------------------------------------------
             student = login()
+
             if student is None:
+                # Login failed — go back to welcome screen
                 input("  Press Enter to try again.")
                 continue
 
-            # Inner loop — main menu until logout
+            # Inner loop — keeps the student in the main menu until logout
             while True:
                 menu_choice = main_menu(student)
 
@@ -213,28 +212,40 @@ def run():
                     handle_find_navigator(student)
 
                 elif menu_choice == "2" and student.role in ["Navigator", "Both"]:
-                    handle_manage_courses(student)
+                    handle_add_courses(student)
 
                 elif menu_choice == "3":
                     handle_view_matches(student)
 
                 elif menu_choice == "4":
-                    handle_logout(student)
+                    # Logout — break inner loop, go back to welcome screen
+                    clear_screen()
+                    print_header()
+                    print(f"\n  Goodbye, {student.name}. See you on The Compass.\n")
+                    input("  Press Enter to continue.")
                     break
 
                 else:
-                    print_error("Invalid choice. Please try again.")
+                    print("  Invalid choice. Please try again.")
                     input("  Press Enter to continue.")
 
         elif choice == "3":
-            # ── Exit ────────────────────────────────────────
-            handle_exit()
+            # -----------------------------------------------
+            # Exit the app entirely
+            # -----------------------------------------------
+            clear_screen()
+            print_header()
+            print("\n  Thank you for using The Compass.")
+            print("  Navigators give direction. Pathfinders find their way.\n")
             break
 
         else:
-            print_error("Invalid choice. Please enter 1, 2, or 3.")
-            input("  Press Enter to try again.")
+            input("  Invalid choice. Press Enter to try again.")
 
 
+# -------------------------------------------------------
+# Entry point — only runs if this file is executed directly
+# Never runs if this file is imported by another file
+# -------------------------------------------------------
 if __name__ == "__main__":
     run()
