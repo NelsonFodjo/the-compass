@@ -1,191 +1,230 @@
-def register_student(self):
-    print("\n--- STUDENT REGISTRATION ---")
-
-    # Ask for name and email
-    full_name = input("Enter your full name: ").strip()
-    email = input("Enter your ALU email: ").strip()
-
-     
-    # Check that required fields are not empty
-    if not full_name or not email:
-        print("Error: Name and email are required.")
-        return None
-
-    # Check that the email is an ALCHE email
-    if "@" not in email or not email.endswith("alueducation.com"):
-        print("Error: Email must contain @ and end with alueducation.com.")
-        return None
-    
-    # Ask for gender
-    print("\nChoose your gender:")
-    print("1. Male")
-    print("2. Female")
-    print("3. Other")
-    gender_choice = input("Enter gender number: ").strip()
-
-    if gender_choice == "1":
-        gender = "Male"
-    elif gender_choice == "2":
-        gender = "Female"
-    elif gender_choice == "3":
-        gender = "Other"
-    else:
-        print("Error: Invalid gender choice.")
-        return None
-    
-    # Check gender is not empty
-    if not gender:
-        print("Error: Gender is required.")
-        return None
 
 
-    # Show degree choices
-    print("\nChoose your degree:")
-    print("1. Software Engineering")
-    print("2. Entrepreneurial Leadership")
-    print("3. International Business and Trade")
-    print("4. Global Challenges")
+from database import get_connection
+from models import Student
+from utils import (
+    print_success, print_error, print_info,
+    print_divider
+)
 
-    degree_choice = input("Enter degree number: ").strip()
+DEGREES = [
+    "BSc Software Engineering",
+    "BSc Computer Science",
+    "BSc Entrepreneurial Leadership",
+    "BSc International Business and Trade"
+]
 
-    # Match the number to the degree name
-    if degree_choice == "1":
-        degree = "Software Engineering"
-    elif degree_choice == "2":
-        degree = "Entrepreneurial Leadership"
-    elif degree_choice == "3":
-        degree = "International Business and Trade"
-    elif degree_choice == "4":
-        degree = "Global Challenges"
-    else:
-        print("Error: Invalid degree choice.")
-        return None
+INTAKE_MONTHS = ["February", "October"]
+GENDERS       = ["Male", "Female", "Prefer not to say"]
+ROLES         = ["Navigator", "Pathfinder", "Both"]
 
-    # Ask for intake details
-    intake_month = input("Enter intake month (Feb/Oct): ").strip().capitalize()
-    intake_year = input("Enter intake year: ").strip()
-  
+def validate_number(value, min_val, max_val):
 
-    # Validate intake month
-    if intake_month != "Feb" and intake_month != "Oct":
-        print("Error: Intake month must be Feb or Oct.")
-        return None
+    try:
+        number = int(value)
+        return min_val <= number <= max_val
+    except ValueError:
+        return False
 
-    # Validate intake year
-    if not intake_year.isdigit():
-        print("Error: Intake year must be a number.")
-        return None
+def validate_email(email):
+    # -------------------------------------------------------
+    # Checks that an email address is valid for ALCHE.
+    # Rules:
+    #   1. Must contain exactly one "@" character
+    #   2. Must end with "alustudent.com"
+    # Returns True if valid, False if not.
+    # -------------------------------------------------------
+    if "@" not in email:
+        return False
+    if not email.endswith("alustudent.com"):
+        return False
+    parts = email.split("@")
+    if len(parts) != 2 or len(parts[0]) == 0:
+        return False
+    return True
 
+def register_student():
+    # -------------------------------------------------------
+    # Collects all details from a new student and saves them
+    # to the students table in the database.
+    # Returns the new student's auto-assigned ID on success.
+    # Returns None if registration fails for any reason.
+    #
+    # Step 1:  Ask for name — cannot be empty
+    # Step 2:  Ask for email — must be a valid ALCHE email
+    #          and must not already exist in the database
+    # Step 3:  Show the 4 degrees as a numbered list
+    # Step 4:  Ask for intake month — February or October
+    # Step 5:  Ask for intake year — must be a 4-digit number
+    # Step 6:  Ask for gender — from a numbered list
+    # Step 7:  Ask for role — Navigator / Pathfinder / Both
+    # Step 8:  If Navigator or Both, ask for capacity (1-5)
+    # Step 9:  INSERT all data into the students table
+    # Step 10: Return the auto-assigned student ID
+    # -------------------------------------------------------
 
-    # Show role choices
-    print("\nChoose your role:")
-    print("1. Student")
-    print("2. Navigator")
-    print("3. Both")
+    print("\n  Let's get you registered.\n")
 
-    role_choice = input("Enter role number: ").strip()
+    # ── Step 1: Name ────────────────────────────────────────
+    while True:
+        name = input("  Full name: ").strip()
+        if name:
+            break
+        print_error("Name cannot be empty.")
 
-    # Match the number to the role name
-    if role_choice == "1":
-        role = "Student"
-    elif role_choice == "2":
-        role = "Navigator"
-    elif role_choice == "3":
-        role = "Both"
-    else:
-        print("Error: Invalid role choice.")
-        return None
-
-    # Only navigators need a capacity
-    capacity = None
-
-    if role == "Navigator" or role == "Both":
-        capacity = input("Enter navigator capacity: ").strip()
-
-        if not capacity.isdigit():
-            print("Error: Capacity must be a number.")
+    # ── Step 2: Email ───────────────────────────────────────
+    while True:
+        email = input("  ALCHE email: ").strip().lower()
+        if not validate_email(email):
+            print_error("Please enter a valid ALCHE email (e.g. a.name@alustudent.com).")
+            continue
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT id FROM students WHERE email = ?", (email,))
+        existing = cursor.fetchone()
+        conn.close()
+        if existing:
+            print_error("This email is already registered. Please login instead.")
+            input("     Press Enter to continue ...")
             return None
+        break
 
-        capacity = int(capacity)
- #Save the student into the database
-    cursor = self.connection.cursor()
+    # ── Step 3: Degree ──────────────────────────────────────
+    print("\n  Select your degree:")
+    for i, degree in enumerate(DEGREES, start=1):
+        print(f"    [{i}] {degree}")
 
-    cursor.execute("""
-        INSERT INTO students (
-            full_name,
-            email,
-            degree,
-            intake_month,
-            intake_year,
-            gender,
-            role,
-            capacity
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    """, (
-        full_name,
-        email,
-        gender,
-        degree,
-        intake_month,
-        int(intake_year),
-        role,
-        capacity
-    ))
+    while True:
+        choice = input("  Select (1-4): ").strip()
+        if validate_number(choice, 1, 4):
+            degree = DEGREES[int(choice) - 1]
+            break
+        print_error("Please enter a number between 1 and 4.")
 
-    # Save changes permanently
-    self.connection.commit()
+    # ── Step 4: Intake month ────────────────────────────────
+    print("\n  Select your intake month:")
+    for i, month in enumerate(INTAKE_MONTHS, start=1):
+        print(f"    [{i}] {month}")
 
-    # Get the new student's ID
-    student_id = cursor.lastrowid
+    while True:
+        choice = input("  Select (1-2): ").strip()
+        if validate_number(choice, 1, 2):
+            intake_month = INTAKE_MONTHS[int(choice) - 1]
+            break
+        print_error("Please enter 1 or 2.")
 
-    print(f"Student registered successfully. Student ID: {student_id}")
+    # ── Step 5: Intake year ─────────────────────────────────
+    while True:
+        intake_year = input("  Intake year (e.g. 2024): ").strip()
+        if intake_year.isdigit() and len(intake_year) == 4:
+            intake_year = int(intake_year)
+            break
+        print_error("Please enter a valid 4-digit year.")
 
-    return student_id
+    # ── Step 6: Gender ──────────────────────────────────────
+    print("\n  Select your gender:")
+    for i, g in enumerate(GENDERS, start=1):
+        print(f"    [{i}] {g}")
 
-  
-   
+    while True:
+        choice = input("  Select (1-3): ").strip()
+        if validate_number(choice, 1, 3):
+            gender = GENDERS[int(choice) - 1]
+            break
+        print_error("Please enter a number between 1 and 3.")
 
-def login(self):
-    print("\n--- LOGIN ---")
+    # ── Step 7: Role ────────────────────────────────────────
+    print("\n  Select your role:")
+    for i, role in enumerate(ROLES, start=1):
+        print(f"    [{i}] {role}")
 
-    # Ask the user to enter their email
-    email = input("Enter your ALCHE email: ").strip()
+    while True:
+        choice = input("  Select (1-3): ").strip()
+        if validate_number(choice, 1, 3):
+            role = ROLES[int(choice) - 1]
+            break
+        print_error("Please enter a number between 1 and 3.")
 
-    # Check that the email was not left empty
-    if not email:
-        print("Error: Email is required.")
+    # ── Step 8: Capacity ────────────────────────────────────
+    capacity = 0
+    if role in ["Navigator", "Both"]:
+        print("\n  How many Pathfinders are you willing to guide at once?")
+        while True:
+            cap = input("  Capacity (1-5): ").strip()
+            if validate_number(cap, 1, 5):
+                capacity = int(cap)
+                break
+            print_error("Please enter a number between 1 and 5.")
+
+    # ── Step 9: Save to database ────────────────────────────
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute("""
+            INSERT INTO students
+                (name, email, degree, intake_month,
+                 intake_year, gender, role, capacity)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (name, email, degree, intake_month,
+              intake_year, gender, role, capacity))
+        conn.commit()
+
+        # Step 10: Grab the auto-assigned ID
+        new_id = cursor.lastrowid
+        conn.close()
+
+        print_divider()
+        print_success(f"Welcome to The Compass, {name}!")
+        print_info(f"Your student ID: ALU-{str(new_id).zfill(5)}")
+        print_divider()
+
+        return new_id
+
+    except Exception as e:
+        print_error(f"Registration failed: {e}")
         return None
 
-    # Search the students table for this email
-    cursor = self.connection.cursor()
 
-    cursor.execute("""
-        SELECT id, full_name, email, degree, intake_month, intake_year, gender, role, capacity
-        FROM students
-        WHERE email = ?
-    """, (email,))
+def login(auto_id=None):
+    # -------------------------------------------------------
+    # Authenticates a student and returns a Student object.
+    # If auto_id is provided (right after registration),
+    # skips the email prompt and fetches by ID directly.
+    # If auto_id is None, asks the user to type their email.
+    # Returns a Student object on success, None on failure.
+    # -------------------------------------------------------
+    conn = get_connection()
+    cursor = conn.cursor()
 
-    student_data = cursor.fetchone()
+    if auto_id is not None:
+        # Auto-login right after registration — fetch by ID
+        cursor.execute("SELECT * FROM students WHERE id = ?", (auto_id,))
+    else:
+        print("\n  Welcome back.\n")
+        email = input("  Enter your ALCHE email: ").strip().lower()
+        cursor.execute("SELECT * FROM students WHERE email = ?", (email,))
 
-    # If no student was found, login fails
-    if student_data is None:
-        print("Error: No student found with that email.")
+    row = cursor.fetchone()
+    conn.close()
+
+    if row is None:
+        print_error("No account found. Please register first.")
         return None
 
-    # Create a Student object using the data from the database
+    # Build a Student object from the database row
     student = Student(
-        student_data[0],  # id
-        student_data[1],  # full_name
-        student_data[2],  # email
-        student_data[3],  # degree
-        student_data[4],  # intake_month
-        student_data[5],  # intake_year
-        student_data[6],  # gender
-        student_data[7],  # role
-        student_data[8]   # capacity
+        id           = row["id"],
+        name         = row["name"],
+        email        = row["email"],
+        degree       = row["degree"],
+        intake_month = row["intake_month"],
+        intake_year  = row["intake_year"],
+        gender       = row["gender"],
+        role         = row["role"],
+        capacity     = row["capacity"]
     )
 
-    print(f"Login successful. Welcome, {student_data[1]}!")
+    if auto_id is None:
+        print_success(f"Welcome back, {student.name}!")
 
     return student
