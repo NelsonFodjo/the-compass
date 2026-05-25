@@ -46,7 +46,6 @@ def add_courses(student_id):
     # After the loop: print how many courses were added total
     print(f"\nFinished! Total courses added: {total_courses_added}")
 
-
 def view_my_pathfinders(student_id):
     """
     Queries the matches table to find all active matches for this Navigator.
