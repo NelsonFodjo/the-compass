@@ -12,7 +12,6 @@ def print_header():
     
     """" This function prints The Compass banner
     Call it at the top of every screen so the app looks consistent """
-    print_divider()
     print()
     print("  ╔══════════════════════════════════════════════╗")
     print("  ║                                              ║")
@@ -23,7 +22,6 @@ def print_header():
     print("  ║                                              ║")
     print("  ╚══════════════════════════════════════════════╝")
     print()
-    print_divider()
 
 
 def clear_screen():
