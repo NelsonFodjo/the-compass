@@ -9,31 +9,29 @@ def print_divider():
     print("-" * 45)
 
 def print_header():
-     """" This function prints The Compass banner
-     Call it at the top of every screen so the app looks consistent """
-print_divider()
-print()
-print("  ╔══════════════════════════════════════════════╗")
-print("  ║                                              ║")
-print("  ║            T H E   C O M P A S S             ║")
-print("  ║        ALCHE Peer Guidance Platform          ║")
-print("  ║          Navigators give direction.          ║")
-print("  ║          Pathfinders find their way.         ║")
-print("  ║                                              ║")
-print("  ╚══════════════════════════════════════════════╝")
-print()
-print_divider()
+    
+    """" This function prints The Compass banner
+    Call it at the top of every screen so the app looks consistent """
+    print()
+    print("  ╔══════════════════════════════════════════════╗")
+    print("  ║                                              ║")
+    print("  ║            T H E   C O M P A S S             ║")
+    print("  ║        ALCHE Peer Guidance Platform          ║")
+    print("  ║          Navigators give direction.          ║")
+    print("  ║          Pathfinders find their way.         ║")
+    print("  ║                                              ║")
+    print("  ╚══════════════════════════════════════════════╝")
+    print()
 
 
 def clear_screen():
-     """ This function clears the terminal screen
+    """ This function clears the terminal screen
       if os.name is window(new technology), os.system() will use 'cls' command to crean screen
         if os.name is linux or mac, os.system() will use 'clear' command to clean screen """
-    
-if os.name == "nt":
-    os.system("cls")   
-else:
-    os.system("clear") 
+    if os.name == "nt":
+        os.system("cls")
+    else:
+        os.system("clear")
         
 
 def validate_email(email):

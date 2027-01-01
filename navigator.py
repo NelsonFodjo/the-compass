@@ -1,6 +1,5 @@
 import sqlite3
-# Import the connection helper from database.py to get a connection to the SQLite database
-from database import get_connection 
+from database import get_connection
 
 
 def add_courses(student_id):
@@ -8,43 +7,124 @@ def add_courses(student_id):
     Runs a loop that keeps asking the Navigator to type a course name.
     Saves each course to the navigator_courses table.
     """
-    # --- Brief-Required Comments & Logic ---
-    # Tell the user: type a course name and press Enter.
-    # Press Enter alone to stop.
     print("\n--- Add Courses You Can Guide ---")
     print("Type a course name and press Enter.")
     print("Press Enter alone (blank line) when you are finished.")
-    
-    # Start a while True loop to keep asking for course input until the user presses Enter without typing anything
+
     total_courses_added = 0
     conn = get_connection()
     cursor = conn.cursor()
-    
+
     while True:
-        # Inside the loop: ask for course input
         course_input = input("\nEnter course name: ").strip()
-        
-        # If the input is empty (just Enter pressed), break out of the loop
+
         if not course_input:
             break
-            
-        # Otherwise: INSERT one row into navigator_courses (student_id, course_name)
+
         try:
             cursor.execute(
                 "INSERT INTO navigator_courses (student_id, course_name) VALUES (?, ?)",
                 (student_id, course_input)
             )
             conn.commit()
-            
-            # Print confirmation: 'Course added: [course name]'
             print(f"Course added: {course_input}")
             total_courses_added += 1
-            
+
         except sqlite3.Error as e:
             print(f"Database error adding course: {e}")
-            
-    # After the loop: print how many courses were added total
+
     print(f"\nFinished! Total courses added: {total_courses_added}")
+
+
+def get_my_courses(student_id):
+    """Returns a list of (id, course_name) tuples for this Navigator."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT id, course_name FROM navigator_courses WHERE student_id = ? ORDER BY id",
+        (student_id,)
+    )
+    rows = cursor.fetchall()
+    conn.close()
+    return [(r["id"], r["course_name"]) for r in rows]
+
+
+def view_my_courses(student_id):
+    """Prints a numbered list of all courses this Navigator has listed."""
+    courses = get_my_courses(student_id)
+    if not courses:
+        print("\n  You have not added any courses yet.")
+        return courses
+
+    print(f"\n  {'No.':<5} {'Course Name'}")
+    print("  " + "-" * 35)
+    for i, (cid, name) in enumerate(courses, start=1):
+        print(f"  [{i}]  {name}")
+    return courses
+
+
+def edit_course(student_id):
+    """Lets the Navigator rename one of their courses."""
+    courses = view_my_courses(student_id)
+    if not courses:
+        return
+
+    try:
+        pick = int(input("\n  Enter number to edit: ").strip())
+        if pick < 1 or pick > len(courses):
+            print("  Invalid choice.")
+            return
+    except ValueError:
+        print("  Please enter a number.")
+        return
+
+    course_id, old_name = courses[pick - 1]
+    new_name = input(f"  New name for \"{old_name}\": ").strip()
+    if not new_name:
+        print("  Name cannot be empty. Edit cancelled.")
+        return
+
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE navigator_courses SET course_name = ? WHERE id = ? AND student_id = ?",
+        (new_name, course_id, student_id)
+    )
+    conn.commit()
+    conn.close()
+    print(f"  Updated: \"{old_name}\" → \"{new_name}\"")
+
+
+def delete_course(student_id):
+    """Lets the Navigator remove one of their courses."""
+    courses = view_my_courses(student_id)
+    if not courses:
+        return
+
+    try:
+        pick = int(input("\n  Enter number to delete: ").strip())
+        if pick < 1 or pick > len(courses):
+            print("  Invalid choice.")
+            return
+    except ValueError:
+        print("  Please enter a number.")
+        return
+
+    course_id, name = courses[pick - 1]
+    confirm = input(f"  Delete \"{name}\"? (y/n): ").strip().lower()
+    if confirm != "y":
+        print("  Deletion cancelled.")
+        return
+
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "DELETE FROM navigator_courses WHERE id = ? AND student_id = ?",
+        (course_id, student_id)
+    )
+    conn.commit()
+    conn.close()
+    print(f"  Deleted: \"{name}\"")
 
 def view_my_pathfinders(student_id):
     """

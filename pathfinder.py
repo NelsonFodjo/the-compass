@@ -12,6 +12,36 @@ from utils import (
 )
 
 
+def list_all_courses():
+    """
+    Returns all distinct course names across all Navigators who still
+    have capacity, as a sorted list of strings. Pathfinders pick from
+    this list by number instead of typing a course name.
+    """
+    try:
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT DISTINCT nc.course_name
+            FROM navigator_courses nc
+            JOIN students s ON s.id = nc.student_id
+            WHERE s.role IN ('Navigator', 'Both')
+            AND (
+                SELECT COUNT(*)
+                FROM matches m
+                WHERE m.navigator_id = s.id
+                AND m.status = 'active'
+            ) < s.capacity
+            ORDER BY nc.course_name
+        """)
+        rows = cursor.fetchall()
+        conn.close()
+        return [r["course_name"] for r in rows]
+    except Exception as e:
+        print_error(f"Could not load courses: {e}")
+        return []
+
+
 def print_label(label, value):
     # -------------------------------------------------------
     # Prints a label and value pair on the same line.

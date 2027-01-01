@@ -10,8 +10,8 @@
 import os
 from database import create_tables
 from auth import register_student, login
-from navigator import add_courses, view_my_pathfinders
-from pathfinder import search_navigators, display_results, log_match, view_my_navigators
+from navigator import add_courses, view_my_pathfinders, view_my_courses, edit_course, delete_course
+from pathfinder import search_navigators, display_results, log_match, view_my_navigators, list_all_courses
 from utils import print_header, print_divider, clear_screen
 
 
@@ -51,9 +51,10 @@ def main_menu(student):
     if student.role in ["Pathfinder", "Both"]:
         print("  [1] Find a Navigator")
 
-    # Show Add courses only if the student is a Navigator or Both
+    # Show course options only if the student is a Navigator or Both
     if student.role in ["Navigator", "Both"]:
         print("  [2] Add courses I can guide")
+        print("  [5] Manage my courses")
 
     print("  [3] View my matches")
     print("  [4] Logout")
@@ -63,33 +64,42 @@ def main_menu(student):
 
 
 def handle_find_navigator(student):
-    # -------------------------------------------------------
-    # Handles the full flow when a Pathfinder searches for a Navigator.
-    # Step 1: Ask the Pathfinder for the course name
-    # Step 2: Call search_navigators() to query the database
-    # Step 3: If results found, call display_results() to show them
-    # Step 4: Ask the Pathfinder to pick one by number
-    # Step 5: Call log_match() to save the match and show contact info
-    # Step 6: If no results, show the no-match message
-    # -------------------------------------------------------
     clear_screen()
     print_header()
     print_divider()
     print("  FIND A NAVIGATOR")
     print_divider()
 
-    course = input("  Enter the course you need help with: ").strip()
+    # Step 1: Show all available courses and let the Pathfinder pick by number
+    courses = list_all_courses()
 
-    if not course:
-        print("  Course name cannot be empty.")
+    if not courses:
+        print("  No courses are currently available. Check back later.")
+        input("  Press Enter to return to the main menu.")
+        return
+
+    print("  Available courses:\n")
+    for i, name in enumerate(courses, start=1):
+        print(f"  [{i}] {name}")
+    print_divider()
+
+    try:
+        pick = int(input(f"  Select a course (1-{len(courses)}): ").strip())
+        if pick < 1 or pick > len(courses):
+            print("  Invalid choice.")
+            input("  Press Enter to go back.")
+            return
+    except ValueError:
+        print("  Please enter a number.")
         input("  Press Enter to go back.")
         return
 
-    # Search the database for matching Navigators
+    course = courses[pick - 1]
+
+    # Step 2: Search for Navigators who teach that course
     results = search_navigators(course)
 
     if not results:
-        # No match found
         print_divider()
         print(f'  No Navigators are currently available for "{course}".')
         print("  Please check back later.")
@@ -97,11 +107,10 @@ def handle_find_navigator(student):
         input("  Press Enter to return to the main menu.")
         return
 
-    # Show the results
+    # Step 3: Show the Navigators and let the Pathfinder pick one
     display_results(results)
     print_divider()
 
-    # Ask the Pathfinder to pick one
     try:
         pick = int(input(f"  Select a Navigator (1-{len(results)}): ").strip())
         if pick < 1 or pick > len(results):
@@ -113,10 +122,7 @@ def handle_find_navigator(student):
         input("  Press Enter to go back.")
         return
 
-    # The selected Navigator (index is pick minus 1)
     selected_navigator = results[pick - 1]
-
-    # Log the match in the database
     log_match(student.id, selected_navigator.id, course)
 
     input("  Press Enter to return to the main menu.")
@@ -134,6 +140,37 @@ def handle_add_courses(student):
     print_divider()
     add_courses(student.id)
     input("\n  Press Enter to return to the main menu.")
+
+
+def handle_manage_courses(student):
+    while True:
+        clear_screen()
+        print_header()
+        print_divider()
+        print("  MANAGE MY COURSES")
+        print_divider()
+        view_my_courses(student.id)
+        print_divider()
+        print("  [1] Add a course")
+        print("  [2] Edit a course")
+        print("  [3] Delete a course")
+        print("  [4] Back to main menu")
+        print_divider()
+        choice = input("  Enter choice (1-4): ").strip()
+
+        if choice == "1":
+            add_courses(student.id)
+            input("\n  Press Enter to continue.")
+        elif choice == "2":
+            edit_course(student.id)
+            input("\n  Press Enter to continue.")
+        elif choice == "3":
+            delete_course(student.id)
+            input("\n  Press Enter to continue.")
+        elif choice == "4":
+            break
+        else:
+            input("  Invalid choice. Press Enter to try again.")
 
 
 def handle_view_matches(student):
@@ -213,6 +250,9 @@ def run():
 
                 elif menu_choice == "2" and student.role in ["Navigator", "Both"]:
                     handle_add_courses(student)
+
+                elif menu_choice == "5" and student.role in ["Navigator", "Both"]:
+                    handle_manage_courses(student)
 
                 elif menu_choice == "3":
                     handle_view_matches(student)
