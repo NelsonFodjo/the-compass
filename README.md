@@ -161,3 +161,10 @@ If no Navigators are available, a clear message is shown and the Pathfinder is r
 - **Project:** Peer Learning Project II (PLP-2)
 - **Institution:** African Leadership College of Higher Education (ALCHE)
 - **Faculty GitHub:** agbartolome
+
+
+## Contributions
+
+**Leatitia  Mizero** ([@Mizeroo](https://github.com/Mizeroo)): worked on `database.py` and `utils.py`.
+
+Some of her commits show as "unknown" because Git wasn't configured correctly when they were made, for example commit 11cb83a.
